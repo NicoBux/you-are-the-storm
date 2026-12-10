@@ -1,0 +1,36 @@
+/* VOICE: a VJ's instrument: dark, precise, the storm is the show.
+   IDEA: a weather-office loop console wired to a mixer.
+   PICTURE: the cyclone loop itself, full width, with the track's energy strip under it.
+   COLOUR and TYPE: night navy ground, cyan for sound, magenta for beats; Archivo.
+   LAYOUT: stage on top, energy strip, then grouped controls; stacks on phones. */
+:root{color-scheme:dark;--bg:#05070d;--panel:#0c111c;--line:#1c2638;--ink:#dce6f2;--dim:#8796ab;--cy:#35d6d0;--mg:#ff4fa3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+h1{font-family:Unbounded,Archivo,system-ui,sans-serif;font-size:clamp(22px,3.2vw,34px);line-height:1.1;margin:0 0 4px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--dim);margin:0 0 14px;max-width:70ch}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:12px;bottom:10px;right:12px;display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cfe;text-shadow:0 1px 3px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+.stage:fullscreen{border-radius:0;cursor:none}
+.stage:fullscreen .hud{opacity:.55}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:15px}
+#strip{width:100%;height:84px;display:block;margin-top:10px;background:var(--panel);border-radius:6px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 12px 12px;margin:0}
+legend{padding:0 6px;color:var(--dim);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:6px 0}
+label{display:flex;align-items:center;gap:8px;font-size:14px}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--cy)}
+button,select,.file{font:inherit;font-size:14px;background:#151d2c;color:var(--ink);border:1px solid #2b3a52;border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,.file:focus-within{outline:2px solid var(--cy);outline-offset:2px}
+button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file{position:relative;display:inline-flex;align-items:center}
+.seg{display:flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.val{color:var(--cy);font-variant-numeric:tabular-nums;min-width:3.5em;white-space:nowrap}
+.muted{color:var(--dim);font-size:13px}
+.mode{display:none}.mode.show{display:block}
+.notes{margin-top:16px;color:var(--dim);font-size:13px;max-width:90ch}
+.notes b{color:var(--ink);font-weight:600}

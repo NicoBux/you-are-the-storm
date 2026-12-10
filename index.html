@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storm loop synced to sound</title>
+<meta name="claude:search" content="A satellite loop player for live visuals. It plays 201 real infrared satellite frames of two tropical cyclones south of India and drives the playback speed from a music file the viewer loads, by beat grid, loudness or kick drums. Dark projector-style stage with palette, pulse and full-screen controls, like a VJ tool for weather imagery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <h1 style="margin-bottom:14px"><span style="display:block;font-size:.5em;font-weight:700;opacity:.75;margin-bottom:6px">Synthetic WX-WetLabs Presents :</span>The Atmosphere is a Fluid and You are the Storm</h1>
+
+  <div class="stage" id="stage">
+    <canvas id="gl"></canvas>
+    <div id="load">Loading frames…</div>
+    <div class="hud"><span id="stamp"></span><span id="rate"></span></div>
+  </div>
+  <canvas id="strip" title="Track energy. Click to jump."></canvas>
+
+  <div class="grid">
+    <fieldset>
+      <legend>Sound</legend>
+      <div class="row">
+        <label class="file">Load audio file<input type="file" id="file" accept="audio/*"></label>
+        <button id="play">Play</button>
+      </div>
+      <div class="row muted" id="trackInfo">No track loaded. A silent 128 BPM demo pulse drives the loop.</div>
+      <div class="row">
+        <span>Tempo</span><span class="val" id="bpmV">128.0</span>
+        <button id="half">×½</button><button id="dbl">×2</button>
+        <button id="tap" title="Press on a downbeat to line the beat grid up">Tap on the beat</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Sync mode</legend>
+      <div class="seg" role="group">
+        <button id="m-beat" class="on">Beat lock</button><button id="m-energy">Energy</button><button id="m-kick">Kicks</button>
+      </div>
+      <div class="mode show" id="p-beat">
+        <div class="row"><label>Frames per beat <select id="fpb">
+          <option value="0.25">¼</option><option value="0.5">½</option><option value="1" selected>1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label></div>
+        <div class="row"><label><input type="checkbox" id="step"> Jump on each beat (stutter) instead of gliding</label></div>
+      </div>
+      <div class="mode" id="p-energy">
+        <div class="row"><label>Base speed <input type="range" id="base" min="1" max="30" step="0.5" value="8"></label><span class="val" id="baseV"></span></div>
+        <div class="row"><label>Loudness swing <input type="range" id="swing" min="0" max="1" step="0.01" value="0.8"></label><span class="val" id="swingV"></span></div>
+      </div>
+      <div class="mode" id="p-kick">
+        <div class="row"><label>Frames per kick <input type="range" id="fpk" min="0.25" max="6" step="0.25" value="1"></label><span class="val" id="fpkV"></span></div>
+        <div class="row"><label>Kick sensitivity <input type="range" id="sens" min="0.5" max="4" step="0.1" value="1.6"></label><span class="val" id="sensV"></span></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Look</legend>
+      <div class="row">
+        <label>Palette <select id="pal"><option value="rave">Rave IR</option><option value="gray">Plain IR</option><option value="ice">Ice</option><option value="ember">Ember</option></select></label>
+        <label>Frame <select id="fit"><option value="fit">Whole frame</option><option value="fill">Fill screen</option></select></label>
+      </div>
+      <div class="row"><label>Beat flash <input type="range" id="pulse" min="0" max="1" step="0.01" value="0.25"></label><span class="val" id="pulseV"></span></div>
+      <div class="row">
+        <label><input type="checkbox" id="xfade" checked> Blend between frames</label>
+        <label><input type="checkbox" id="pp"> Ping-pong</label>
+        <button id="fs">Full screen</button>
+      </div>
+    </fieldset>
+  </div>
+
+  <p class="notes"><b>Imagery:</b> EUMETSAT Meteosat Indian Ocean Data Coverage, 10.8 µm infrared, 30°×30° box from 19°S to 11°N and 63°E to 93°E, via EUMETView. Bright means cold, high cloud tops. Contains modified EUMETSAT data, 2026.
+  <b>Guesses:</b> the tempo and beat grid are estimated from the track and assume a steady tempo, so use ×½, ×2 or Tap if they drift. Kicks are found from low-frequency bursts. Keys: space plays, F is full screen, 1 2 3 switch modes.</p>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
