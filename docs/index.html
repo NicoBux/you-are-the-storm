@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Storm loop synced to sound</title>
-<meta name="claude:search" content="A satellite loop player for live visuals. It plays 201 real infrared satellite frames of two tropical cyclones south of India and drives the playback speed from a music file the viewer loads, by beat grid, loudness or kick drums. Dark projector-style stage with palette, pulse and full-screen controls, like a VJ tool for weather imagery.">
+<meta name="claude:search" content="A satellite loop player for live visuals. It plays 201 real infrared satellite frames of two tropical cyclones south of India and drives the playback speed from a music file the viewer loads, by beat grid, loudness or kick drums. A simulated dance-floor crowd, or a live overhead camera feed, can twist the clouds, speed the loop and raise cold cloud tops where hands go up. Dark projector-style stage with palette, pulse and full-screen controls, like a VJ tool for weather imagery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Unbounded:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
@@ -15,6 +15,7 @@
 
   <div class="stage" id="stage">
     <canvas id="gl"></canvas>
+    <canvas id="crowdOverlay"></canvas>
     <div id="load">Loading frames…</div>
     <div class="hud"><span id="stamp"></span><span id="rate"></span></div>
   </div>
@@ -70,10 +71,55 @@
     </fieldset>
   </div>
 
+
+  <fieldset class="crowd">
+    <legend>Crowd</legend>
+    <div class="crowd-grid">
+      <div>
+        <canvas id="floor" width="220" height="220" title="Simulated dance floor seen from above. Click to send the crowd there."></canvas>
+        <div class="muted" id="crowdStats">No crowd input.</div>
+      </div>
+      <div>
+        <div class="row"><label>Source <select id="cSource">
+          <option value="sim" selected>Simulated crowd</option><option value="live">Live feed (camera)</option><option value="off">Off</option></select></label></div>
+        <div class="csim">
+          <div class="row"><label>Behaviour <select id="cScen">
+            <option value="floor" selected>Packed dance floor</option><option value="twin">Two circles</option><option value="migrate">Crowd wanders the room</option><option value="drift">Quiet, drifting</option></select></label></div>
+          <div class="row"><label>People <input type="range" id="cCount" min="0" max="160" step="1" value="60"></label><span class="val" id="cCountV"></span></div>
+          <div class="row"><button id="cHands">Hands up</button><button id="cSurge">Surge</button></div>
+          <div class="row muted">Click the floor map to send the crowd somewhere.</div>
+        </div>
+        <div class="clive" hidden>
+          <div class="row"><label>Feed <input type="text" id="cUrl" value="ws://localhost:8765" spellcheck="false"></label><button id="cConnect">Connect</button></div>
+          <div class="row muted" id="cWs">Not connected.</div>
+          <div class="row muted">The live feed works when the page runs from the repo on the laptop, not from the hosted link.</div>
+        </div>
+        <div class="row"><label>Night clock <select id="cClock">
+          <option value="fast" selected>Fast night (1 min = 1 hour)</option><option value="real">Real time</option></select></label><button id="cClockReset" title="Restart the fast night at 21:00">Restart at 21:00</button></div>
+        <div class="row"><label><input type="checkbox" id="cOverlay"> Show crowd on the stage</label></div>
+      </div>
+      <div>
+        <div class="fb"><label><input type="checkbox" id="fx-pressure" checked> <b>Pressure</b></label><input type="range" id="amt-pressure" min="0" max="1" step="0.01" value="0.5" aria-label="Pressure amount">
+          <p>Where people bunch up, the clouds twist like a low-pressure centre spinning up, turning the way a cyclone turns in that hemisphere.</p></div>
+        <div class="fb"><label><input type="checkbox" id="fx-momentum" checked> <b>Momentum</b></label><input type="range" id="amt-momentum" min="0" max="1" step="0.01" value="0.5" aria-label="Momentum amount">
+          <p>A moving room plays the loop faster and stirs a fine shimmer; a still room lets it slow to a drift.</p></div>
+        <div class="fb"><label><input type="checkbox" id="fx-convection" checked> <b>Convection</b></label><input type="range" id="amt-convection" min="0" max="1" step="0.01" value="0.6" aria-label="Convection amount">
+          <p>A cluster of raised hands pushes up a cold cloud top over that spot, which spreads and fades. <label class="inl"><input type="checkbox" id="fx-lightning" checked> with lightning</label></p></div>
+        <div class="fb"><label><input type="checkbox" id="fx-steer"> <b>Steering</b></label><input type="range" id="amt-steer" min="0" max="1" step="0.01" value="0.5" aria-label="Steering amount">
+          <p>The whole system drifts slowly toward where the crowd stands, a few percent at most.</p></div>
+        <div class="fb"><label><input type="checkbox" id="fx-heat" checked> <b>Room heat</b></label><input type="range" id="amt-heat" min="0" max="1" step="0.01" value="0.5" aria-label="Room heat amount">
+          <p>The night's dancing builds up slowly with the clock, deepening the cold tops and quickening the loop toward a peak at midnight.</p></div>
+      </div>
+    </div>
+  </fieldset>
+
   <p class="notes"><b>Imagery:</b> EUMETSAT Meteosat Indian Ocean Data Coverage, 10.8 µm infrared, 30°×30° box from 19°S to 11°N and 63°E to 93°E, via EUMETView. Bright means cold, high cloud tops. Contains modified EUMETSAT data, 2026.
-  <b>Guesses:</b> the tempo and beat grid are estimated from the track and assume a steady tempo, so use ×½, ×2 or Tap if they drift. Kicks are found from low-frequency bursts. Keys: space plays, F is full screen, 1 2 3 switch modes.</p>
+  <b>Guesses:</b> the tempo and beat grid are estimated from the track and assume a steady tempo, so use ×½, ×2 or Tap if they drift. Kicks are found from low-frequency bursts. Keys: space plays, F is full screen, 1 2 3 switch modes, H raises hands, S starts a surge.
+  <b>Crowd:</b> the simulated crowd stands in for an overhead infrared camera. It sends the same messages a camera pipeline will (people, motion, hands-up bursts), so the feedbacks can be tuned before the hardware arrives.</p>
 </div>
 
+<script src="assets/js/crowd.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/crowd-ui.js"></script>
 </body>
 </html>
