@@ -27,10 +27,24 @@ const gl = cv.getContext('webgl', { antialias: false, preserveDrawingBuffer: fal
 let ctx2 = null, U = () => null, bindFrame = () => {}, setPal = () => {};
 if (gl) {
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-const FS = `precision mediump float;uniform sampler2D A,B,L;uniform float m,pulse;uniform vec2 sc;varying vec2 v;
+const FS = `precision mediump float;uniform sampler2D A,B,L;uniform float m,pulse,turb,tm,heat;uniform vec2 sc,pan;
+uniform vec4 vx[4];uniform vec4 bl[6];uniform vec3 bolt;varying vec2 v;
 void main(){vec2 uv=(v-.5)*sc+.5;if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
-uv.y=1.-uv.y;float x=mix(texture2D(A,uv).r,texture2D(B,uv).r,m);
-x=clamp(x*(1.+.6*pulse)+.12*pulse*x,0.,1.);gl_FragColor=vec4(texture2D(L,vec2(x,.5)).rgb,1.);}`;
+uv.y=1.-uv.y;
+// crowd feedbacks. uv is now floor/image space: x right, y down
+vec2 q=uv-pan;
+for(int i=0;i<4;i++){vec2 d=q-vx[i].xy;float a=vx[i].z*exp(-dot(d,d)/.012);float c=cos(a),s=sin(a);q=vx[i].xy+vec2(c*d.x-s*d.y,s*d.x+c*d.y);}
+q+=turb*.006*vec2(sin(q.y*37.+tm*1.7)+sin(q.x*19.-tm*1.1+q.y*11.),sin(q.x*41.-tm*1.3)+sin(q.y*23.+tm*.9-q.x*7.));
+q=clamp(q,0.,1.);
+float x=mix(texture2D(A,q).r,texture2D(B,q).r,m);
+x=clamp(x*(1.+.6*pulse)+.12*pulse*x,0.,1.);
+x=clamp(x+heat*.45*x*(1.-x),0.,1.);
+float g=0.;for(int i=0;i<6;i++){vec2 d=uv-bl[i].xy;g+=bl[i].z*exp(-dot(d,d)/(bl[i].w*bl[i].w+1e-5));}
+float lump=.7+.3*sin(uv.x*90.+tm*.6)*sin(uv.y*83.-tm*.5);
+x=clamp(x+min(g,1.)*lump*(1.-x)*.85,0.,1.);
+vec3 col=texture2D(L,vec2(x,.5)).rgb;
+vec2 dl=uv-bolt.xy;col+=vec3(.75,.85,1.)*bolt.z*exp(-dot(dl,dl)/.0016);
+gl_FragColor=vec4(col,1.);}`;
 function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
 const prog = gl.createProgram();
 gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
@@ -208,6 +222,8 @@ document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
   else if (e.key === 'f' || e.key === 'F') $('fs').click();
+  else if ((e.key === 'h' || e.key === 'H') && window.Crowd) Crowd.handsUp();
+  else if ((e.key === 's' || e.key === 'S') && window.Crowd) Crowd.surge();
   else if (e.key === '1') setMode('beat'); else if (e.key === '2') setMode('energy'); else if (e.key === '3') setMode('kick');
 });
 
@@ -260,6 +276,9 @@ function tick(nowMs) {
       const mv = kickRem * (1 - Math.exp(-dt / 0.07)); pos += mv; kickRem -= mv;
     }
   }
+  // crowd feedbacks: the crowd scales how fast the storm moves (see crowd.js)
+  const C = window.Crowd;
+  if (C) { C.tick(dt, { energy: energyAt(t), beats: beatsAt(t), running }, nowMs / 1000); if (running && !jumped) pos = before + (pos - before) * C.fx.rateMul; }
   tPrev = t;
   if (dt > 0) rateS += ((pos - before) / dt - rateS) * Math.min(1, dt * 4);
 
@@ -272,6 +291,13 @@ function tick(nowMs) {
     if (gl) {
       gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform1f(U('m'), xf ? f : 0); gl.uniform1f(U('pulse'), pulse); gl.uniform2f(U('sc'), sc[0], sc[1]);
+      const X = C ? C.fx : null;
+      gl.uniform1f(U('tm'), (nowMs / 1000) % 1000);
+      gl.uniform1f(U('turb'), X ? X.turb : 0); gl.uniform1f(U('heat'), X ? X.heat : 0);
+      gl.uniform2f(U('pan'), X ? X.pan[0] : 0, X ? X.pan[1] : 0);
+      gl.uniform4fv(U('vx[0]'), X ? X.vort : new Float32Array(16));
+      gl.uniform4fv(U('bl[0]'), X ? X.bursts : new Float32Array(24));
+      gl.uniform3f(U('bolt'), X ? X.bolt[0] : 0, X ? X.bolt[1] : 0, X ? X.bolt[2] : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     } else {
       const W = cv.width, H = cv.height;
